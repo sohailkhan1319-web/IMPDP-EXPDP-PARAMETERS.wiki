@@ -1,4 +1,4 @@
-                                                         Welcome to the IMPDP-EXPDP-PARAMETERS
+                                                         Welcome to the IMPDP-EXPDP-PARAMETERS (REFRESH MACHINE)
 
 
                                          FIRST WE HAVE TO CREATE PHYSICAL DIRECTORY TO STORE DUMP FILE OF BACKUP
