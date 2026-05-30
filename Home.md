@@ -278,3 +278,339 @@ SQL> select * from drum;
 	 2 gun			      3000
 	 3 man			      4000
 	 4 women		      5000
+
+
+                                      TABLE IMPORT ON A DATABASE WHERE THE TABLE(DRUM) ALREADY EXISTS FROM A PREVIOUS SCHEMA IMPORT
+
+
+                                               WILL DELETE ONLY THE DATA FROM THE TABLE (KEEP TABLE STRUCTURE)
+
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+SQL> show user
+\USER is "POCO"
+SQL>     
+SQL> select * FROM tab;
+
+TNAME
+--------------------------------------------------------------------------------
+TABTYPE        CLUSTERID
+------------- ----------
+DRUM
+TABLE
+
+T2
+TABLE
+
+
+SQL> truncate table drum;
+
+Table truncated.
+
+SQL> select * from drum;
+
+no rows selected
+
+SQL> commit;
+
+Commit complete.
+
+                                                      USING TABLE_EXISTS_ACTION PARAMETER TO IMPORT TABLE
+
+SQL> !
+[oracle@localhost ~]$ impdp poco/poco directory=cup dumpfile=orcl_schema.dmp logfile=orcl_table.log tables=drum table_exists_action=append;
+
+Import: Release 19.0.0.0.0 - Production on Sat May 30 20:56:50 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "POCO"."SYS_IMPORT_TABLE_01" successfully loaded/unloaded
+Starting "POCO"."SYS_IMPORT_TABLE_01":  poco/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_table.log tables=drum table_exists_action=append 
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Table "POCO"."DRUM" exists. Data will be appended to existing table but all dependent metadata will be skipped due to table_exists_action of append
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "POCO"."DRUM"                               6.039 KB       4 rows
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "POCO"."SYS_IMPORT_TABLE_01" successfully completed at Sat May 30 20:57:10 2026 elapsed 0 00:00:15
+
+
+                                                     CHECK WHETHER THE TABLE HAS DATA AFTER IMPORT OR NOT
+
+[oracle@localhost ~]$ sqlplus / as sysdba
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Sat May 30 20:58:31 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.3.0.0.0
+
+SQL> conn poco/poco
+Connected.
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+
+                                                      UPDATED SALARY IN TABLE TO CHECK REPLACE PARAMETER
+
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+SQL> update drum set sal=2000;
+
+4 rows updated.
+
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      2000
+	 3 man			      2000
+	 4 women		      2000
+
+SQL> commit;
+
+Commit complete.
+
+                                                         USING TABLE_EXISTS_ACTION PARAMETER TO IMPORT TABLE
+
+SQL> !
+[oracle@localhost ~]$ impdp poco/poco directory=cup dumpfile=orcl_schema.dmp logfile=orcl_truncate.log tables=drum table_exists_action=replace;
+
+Import: Release 19.0.0.0.0 - Production on Sat May 30 21:06:10 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "POCO"."SYS_IMPORT_TABLE_01" successfully loaded/unloaded
+Starting "POCO"."SYS_IMPORT_TABLE_01":  poco/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_truncate.log tables=drum table_exists_action=replace 
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "POCO"."DRUM"                               6.039 KB       4 rows
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "POCO"."SYS_IMPORT_TABLE_01" successfully completed at Sat May 30 21:06:52 2026 elapsed 0 00:00:39
+
+                                                        
+                                                           CHECK WHETHER THE TABLE HAS DATA AFTER IMPORT OR NOT
+
+
+SQL> conn poco/poco
+Connected.
+SQL> select * from drum
+  2  ;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+
+                                               UPDATED SALARY AND NAME IN TABLE TO CHECK APPEND PARAMETER
+
+
+SQL> conn poco/poco
+Connected.
+SQL> select * from drum
+  2  ;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+SQL> update set sal=2000;
+update set sal=2000
+       *
+ERROR at line 1:
+ORA-00903: invalid table name
+
+
+SQL> update drum set sal=2000;
+
+4 rows updated.
+
+SQL> update drum set name='AYUB';
+
+4 rows updated.
+
+SQL> commit;
+
+Commit complete.
+
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 AYUB 		      2000
+	 2 AYUB 		      2000
+	 3 AYUB 		      2000
+	 4 AYUB 		      2000
+
+                                                    USING TABLE_EXISTS_ACTION PARAMETER TO IMPORT TABLE
+
+SQL> !
+[oracle@localhost ~]$ impdp poco/poco directory=cup dumpfile=orcl_schema.dmp logfile=orcl_updatetable.log tables=drum table_exists_action=append;
+
+Import: Release 19.0.0.0.0 - Production on Sat May 30 21:14:56 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "POCO"."SYS_IMPORT_TABLE_01" successfully loaded/unloaded
+Starting "POCO"."SYS_IMPORT_TABLE_01":  poco/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_updatetable.log tables=drum table_exists_action=append 
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Table "POCO"."DRUM" exists. Data will be appended to existing table but all dependent metadata will be skipped due to table_exists_action of append
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "POCO"."DRUM"                               6.039 KB       4 rows
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "POCO"."SYS_IMPORT_TABLE_01" successfully completed at Sat May 30 21:15:09 2026 elapsed 0 00:00:11
+
+                                             CHECK WHETHER THE TABLE HAS OLD AND UPDATED DATA AFTER IMPORT OR NOT
+
+SQL> conn poco/poco
+Connected.
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 AYUB 		      2000
+	 2 AYUB 		      2000
+	 3 AYUB 		      2000
+	 4 AYUB 		      2000
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+                                              IF WE USE SKIP PARAMETER THEN THERE WILL BE NO CHANGES IN TABLE
+
+SQL> !
+[oracle@localhost ~]$ impdp poco/poco directory=cup dumpfile=orcl_schema.dmp logfile=orcl_skiptable.log tables=drum table_exists_action=skip;
+
+Import: Release 19.0.0.0.0 - Production on Sat May 30 21:19:39 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "POCO"."SYS_IMPORT_TABLE_01" successfully loaded/unloaded
+Starting "POCO"."SYS_IMPORT_TABLE_01":  poco/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_skiptable.log tables=drum table_exists_action=skip 
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Table "POCO"."DRUM" exists. All dependent metadata and data will be skipped due to table_exists_action of skip
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "POCO"."SYS_IMPORT_TABLE_01" successfully completed at Sat May 30 21:19:48 2026 elapsed 0 00:00:07
+
+
+                                         CHECK WHAT IMPACTS ON TABLE DUE TO SKIP PARAMETER (TABLE_EXISTS_ACTION=SKIP)
+
+SQL> conn poco/poco
+Connected.
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 AYUB 		      2000
+	 2 AYUB 		      2000
+	 3 AYUB 		      2000
+	 4 AYUB 		      2000                                (NO CHANGES IN TABLE DUE TO SKIP PARAMETER)
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
+
+
+                                                           CREATE TABLE STRUCTURE ONLY FOR REMAPPING DATA                                         
+
+
+SQL> rename t2 to frog;
+
+Table renamed.
+
+SQL> select * from frog;
+
+no rows selected
+
+SQL> commit;
+
+Commit complete.
+
+
+                                          USING REMAP_TABLE PARAMETER TO IMPORT TABLE DATA INTO NEW TABLE NAME
+
+SQL> !
+[oracle@localhost ~]$ impdp poco/poco directory=cup dumpfile=orcl_schema.dmp logfile=orcl_remaptable.log remap_table=drum:frog table_exists_action=append;
+
+Import: Release 19.0.0.0.0 - Production on Sat May 30 21:32:27 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "POCO"."SYS_IMPORT_FULL_01" successfully loaded/unloaded
+Starting "POCO"."SYS_IMPORT_FULL_01":  poco/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_remaptable.log remap_table=drum:frog table_exists_action=append 
+Processing object type SCHEMA_EXPORT/USER
+ORA-31684: Object type USER:"POCO" already exists
+
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Table "POCO"."FROG" exists. Data will be appended to existing table but all dependent metadata will be skipped due to table_exists_action of append
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "POCO"."FROG"                               6.039 KB       4 rows
+. . imported "POCO"."T2"                                     0 KB       0 rows
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "POCO"."SYS_IMPORT_FULL_01" completed with 1 error(s) at Sat May 30 21:33:16 2026 elapsed 0 00:00:47
+
+
+                                                CHECK WHETHER DATA IS IMPORTED FROM DRUM TO FROG TABLE OR NOT
+
+SQL> conn poco/poco
+Connected.
+SQL> select * from frog;
+
+     EMPNO NAME
+---------- --------------------
+	 1 sam
+	 2 gun
+	 3 man
+	 4 women
+
