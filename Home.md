@@ -676,3 +676,32 @@ SQL> select * from drum;
 	 2 gun			      3000
 	 3 man			      4000
 	 4 women		      5000
+
+
+                                      IMPORT ALL OBJECTS FROM SCHEMA BACKUP WITHOUT IMPORTING EXISTING TABLES/VIEWS
+
+[oracle@localhost ~]$ impdp system/oracle directory=cup dumpfile=orcl_schema.dmp logfile=orcl_skiptable.log schemas=poco table_exists_action=skip;
+
+Import: Release 19.0.0.0.0 - Production on Sun May 31 13:04:19 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "SYSTEM"."SYS_IMPORT_SCHEMA_01" successfully loaded/unloaded
+Starting "SYSTEM"."SYS_IMPORT_SCHEMA_01":  system/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_skiptable.log schemas=poco table_exists_action=skip 
+Processing object type SCHEMA_EXPORT/USER
+ORA-31684: Object type USER:"POCO" already exists
+
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Table "POCO"."DRUM" exists. All dependent metadata and data will be skipped due to table_exists_action of skip
+Table "POCO"."T2" exists. All dependent metadata and data will be skipped due to table_exists_action of skip
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "SYSTEM"."SYS_IMPORT_SCHEMA_01" completed with 1 error(s) at Sun May 31 13:04:29 2026 elapsed 0 00:00:08
+
