@@ -653,3 +653,26 @@ Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
 Job "SYSTEM"."SYS_IMPORT_SCHEMA_01" successfully completed at Sun May 31 12:54:02 2026 elapsed 0 00:00:51
 
 
+SQL> conn poco/poco
+Connected.
+SQL> select * from tab;
+
+TNAME
+--------------------------------------------------------------------------------
+TABTYPE        CLUSTERID
+------------- ----------
+DRUM
+TABLE
+
+T2
+TABLE
+
+
+SQL> select * from drum;
+
+     EMPNO NAME 		       SAL
+---------- -------------------- ----------
+	 1 sam			      2000
+	 2 gun			      3000
+	 3 man			      4000
+	 4 women		      5000
