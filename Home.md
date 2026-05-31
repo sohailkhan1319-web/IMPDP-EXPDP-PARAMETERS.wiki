@@ -614,3 +614,42 @@ SQL> select * from frog;
 	 3 man
 	 4 women
 
+                                                       DROP SCHEMA POCO AND IMPORT FROM BACKUP
+
+SQL> drop user poco cascade;
+
+User dropped.
+
+SQL> grant read,write on directory cup to system;
+
+Grant succeeded.
+
+SQL> alter user system identified by oracle;
+
+User altered.
+
+SQL> !
+[oracle@localhost ~]$ impdp system/oracle directory=cup dumpfile=orcl_schema.dmp logfile=orcl_dropschema.log schemas=poco;
+
+Import: Release 19.0.0.0.0 - Production on Sun May 31 12:53:04 2026
+Version 19.3.0.0.0
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Master table "SYSTEM"."SYS_IMPORT_SCHEMA_01" successfully loaded/unloaded
+Starting "SYSTEM"."SYS_IMPORT_SCHEMA_01":  system/******** directory=cup dumpfile=orcl_schema.dmp logfile=orcl_dropschema.log schemas=poco 
+Processing object type SCHEMA_EXPORT/USER
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "POCO"."DRUM"                               6.039 KB       4 rows
+. . imported "POCO"."T2"                                     0 KB       0 rows
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "SYSTEM"."SYS_IMPORT_SCHEMA_01" successfully completed at Sun May 31 12:54:02 2026 elapsed 0 00:00:51
+
+
